@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Soul Inks | A Poetry Sanctuary</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500&family=Playfair+Display:ital,wght@0,400;1,400&family=Quicksand:wght@300;400&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg: #0b0b0d;
+            --paper: #fdfaf0;
+            --accent: #d4af37;
+            --glass: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--bg);
+            background-image: 
+                radial-gradient(circle at 50% 50%, #1a1a20 0%, transparent 100%),
+                url('https://www.transparenttextures.com/patterns/dark-matter.png');
+            color: #e0e0e0;
+            font-family: 'Quicksand', sans-serif;
+            min-height: 100vh;
+        }
+
+        header { padding: 50px 15px 10px; text-align: center; }
+        .site-title { font-family: 'Playfair Display', serif; font-size: clamp(2.5rem, 8vw, 3.8rem); color: var(--accent); margin: 0; text-shadow: 0 0 20px rgba(212, 175, 55, 0.2); }
+
+        /* Verse of the Day */
+        #daily-verse-box {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            padding: 30px;
+            margin: 20px auto 40px;
+            width: 85%;
+            max-width: 750px;
+            border-radius: 20px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        .daily-label { font-size: 0.7rem; letter-spacing: 4px; color: var(--accent); text-transform: uppercase; display: block; margin-bottom: 12px; }
+        .daily-content { font-family: 'Dancing Script', cursive; font-size: clamp(1.2rem, 4vw, 1.6rem); line-height: 1.5; color: #fff; }
+
+        /* Controls */
+        .controls { padding: 20px; display: flex; flex-direction: column; align-items: center; gap: 25px; }
+        .search-bar { 
+            background: transparent; border: none; border-bottom: 1px solid var(--glass-border); 
+            padding: 12px; width: 90%; max-width: 400px; color: white; text-align: center; outline: none; 
+            transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .search-bar:focus { border-bottom-color: var(--accent); width: 95%; max-width: 500px; }
+        
+        .nav-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; }
+        .nav-links span { font-size: 0.75rem; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; opacity: 0.5; transition: 0.3s; }
+        .nav-links span:hover { opacity: 1; color: var(--accent); }
+
+        /* SCATTERED GLASS GRID */
+        #content-area {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 50px;
+            padding: 40px 5% 100px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: var(--glass);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--glass-border);
+            padding: 50px 30px;
+            width: 300px;
+            border-radius: 15px;
+            /* Hand-placed tilt effect */
+            transform: rotate(var(--rot));
+            cursor: pointer;
+            transition: 0.5s cubic-bezier(0.165, 0.84, 0.44, 1);
+            position: relative;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+        }
+
+        .card::before {
+            content: "✦";
+            position: absolute;
+            top: 15px; right: 15px;
+            color: var(--accent);
+            opacity: 0.3;
+        }
+
+        .card:hover {
+            transform: rotate(0deg) translateY(-15px) !important;
+            z-index: 10;
+            background: rgba(255,255,255,0.08);
+            border-color: var(--accent);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.6);
+        }
+
+        .card-content { 
+            font-family: 'Dancing Script', cursive; 
+            font-size: 1.35rem; 
+            text-align: center; 
+            line-height: 1.7; 
+            color: rgba(255,255,255,0.9);
+        }
+
+        /* FANCY EXPANDED VIEW */
+        #modal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.98);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            padding: 15px;
+        }
+
+        .modal-container { width: 100%; max-width: 550px; display: flex; flex-direction: column; height: 90vh; }
+
+        .scroll-wrapper {
+            flex: 1;
+            overflow-y: auto;
+            width: 100%;
+            border: 8px double var(--accent);
+            outline: 2px solid var(--accent);
+            outline-offset: -15px;
+            background: var(--paper);
+            box-sizing: border-box;
+        }
+
+        #capture-area {
+            background: var(--paper);
+            background-image: url('https://www.transparenttextures.com/patterns/cream-paper.png');
+            width: 100%;
+            padding: 80px 45px;
+            box-sizing: border-box;
+            color: #1a1a1a;
+            text-align: center;
+        }
+
+        .modal-text { font-family: 'Dancing Script', cursive; font-size: clamp(1.8rem, 5vw, 2.4rem); line-height: 1.6; margin: 0; }
+        .modal-footer { margin-top: 50px; border-top: 1px solid #ddd; padding-top: 20px; font-family: 'Playfair Display', serif; color: #888; font-size: 0.9rem; }
+
+        .action-bar { padding: 25px 0; display: flex; gap: 15px; width: 100%; justify-content: center; }
+        .btn {
+            background: var(--accent); color: #000; border: none; padding: 12px 30px;
+            font-size: 0.85rem; font-weight: 700; cursor: pointer; text-transform: uppercase; letter-spacing: 2px;
+        }
+        .btn-close { background: transparent; color: white; border: 1px solid rgba(255,255,255,0.3); }
+
+        /* Responsive Fix */
+        @media (max-width: 600px) {
+            .card { width: 100%; transform: rotate(0deg) !important; padding: 40px 20px; }
+            #content-area { gap: 30px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header><h1 class="site-title">Soul Inks</h1></header>
+
+    <div id="daily-verse-box">
+        <span class="daily-label">Inspiration of the Day</span>
+        <div class="daily-content" id="daily-text">Loading the soul's ink...</div>
+    </div>
+
+    <div class="controls">
+        <input type="text" id="search" class="search-bar" placeholder="SEARCH THROUGH MEMORIES..." oninput="search()">
+        <div class="nav-links">
+            <span onclick="filter('romantic')">Romantic</span>
+            <span onclick="filter('emotional')">Emotional</span>
+            <span onclick="filter('happy')">Happy</span>
+            <span onclick="filter('nature')">Nature</span>
+            <span onclick="showAll()">All Works</span>
+        </div>
+    </div>
+
+    <main id="content-area"></main>
+
+    <div id="modal">
+        <div class="modal-container">
+            <div class="scroll-wrapper" id="scroll-node">
+                <div id="capture-area">
+                    <p class="modal-text" id="modal-text"></p>
+                    <div class="modal-footer">Soul Inks | A Poetic Sanctuary</div>
+                </div>
+            </div>
+            <div class="action-bar">
+                <button class="btn" onclick="downloadImage()">Share Image</button>
+                <button class="btn btn-close" onclick="closeModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script>
+        const diary = {
+            romantic: [
+                "Teri aankhon mein jo sukoon hai, wo kahin aur milta nahi,\nTere bina dil ka phool ab kahin khilta nahi.\nEk tera saath ho toh duniya haseen lagti hai,\nWarna tere bagair toh khud ka saaya bhi apna lagti nahi.\nTu paas ho toh waqt ko jaise thaharne ki aadat ho jaye,\nBas yahi dua hai ki har janam mein tujhse hi mohabbat ho jaye.",
+                "Kuch baatein ankahi hi achhi lagti hain,\nJab teri khamoshi bhi mujhe sachi lagti hai.\nTera haath thama hai toh ab dar kaisa,\nTeri har ada ab mujhe apni si lagti hai.\nZindagi ke har safar mein bas tera nishaan chahiye,\nMujhe meri har khushi mein bas tera hi naam chahiye.",
+                "Tu mere dil ki wo dhadkan hai jiske bina main adhura hoon,\nTu mil gayi hai toh ab main poora hoon.\nChaand ki chandni aur taaron ki chamak ho tum,\nMere veerane se jeevan mein ek pyari si mehak ho tum.\nLog kehte hain mohabbat ek baar hoti hai,\nMagar mujhe toh tujhse har pal, har baar hoti hai."
+            ],
+            emotional: [
+                "Aise jude hue ko toda tha majbuti se,\nKi bikhar ke chur hogye andar se,\nAise usko uske haqq pe chod diye bina jode,\nKi vo juda tha khubsurti se\ntoh ek lamha bhi naa lge usko apne aap se durr jaane ma.....\nAb yaadein sirf dard ka saaya ban gayi hain,\nAur khamoshi hi reh gayi gawahi ke liye...",
+                "Uske deewane hai, anjaam ka khauf bhi mehsoos nahi hota,\nUske liye har hadd tod dene ka junoon, abhi tak dil me rota,\nJiski kadar humne, har pal dil se ki,\nUsse humari ahmiyat ka ehsaas bhi nahi hota,\nDekhte-dedkhte usme khud ko kho diya humne iss tarah,\nUske har pal ko tasveer banke, apne mann mein sambhala, bewajah...",
+                "Kuch rishte aise bhi hote hain,\nJo khatam hokar bhi khatam nahi hote.\nWo yaadon mein zinda rehte hain,\nHar pal, har saans mein...\nAur wahi yaadein kabhi kabhi jeene ki wajah ban jati hain,\nToh kabhi maut se bhi badtar dard deti hain."
+            ],
+            happy: [
+                "Chaand durr hai, par lagta sabse kareeb,\nJaise wo bhi dil ki baatein sunn raha ho ajeeb...\nThodi si hawa, thoda sa sukoon sa lagta hai,\nJaise raat bhi kisi ke intezaar me jagta hai...\nKhaamoshi me bhi ek pyara sa ehsaas hai,\nLagta hai chand bhi dil ke paas hai...",
+                "Teri dosti ka rang chada hai kuch is tarah,\nKi ab har raasta sukoon ka rasta lagta hai.\nNa koi gham ki parchayi, na koi purana darr,\nBas tere saath hone se har din tyohar lagta hai.\nMilte hain hum jab bhi kisi mod par,\nWahi lamha zindagi ka sabse khoobsurat hissa lagta hai.",
+                "Waqt badal gaya hai, aur ab muskurane ki wajah mil gayi,\nJo khwab dekhe the kabhi, unhe haqeeqat ki raah mil gayi.\nDil ki khamoshi ab bahaar banke goonjti hai,\nAndheri raaton ke baad, ek pyari si subah mil gayi.\nAb yaadein dard nahi, balki jeene ka honsla deti hain,\nZindagi ki is nayi kitab mein, khushiyon ki dastaan mil gayi."
+            ],
+            nature: [
+                "Yeh subah ki thandak aur paidon ki sarsaraahat,\nJaise kudrat kar rahi ho koi meethi si shararat.\nChidiyon ki awaaz mein ek alag hi sukoon hai,\nHar phool ki khushboo mein jeene ka junoon hai...\nShehar ke shor se durr, yahan alag hi ek baat hai,\nLagta hai jaise dharti ke harr  kann mein rab ka saath hai...",
+                "Pahadon ki unchai aur wo mitti ka aanchal,\nJaise thahar gaya ho waqt, aur thahar gaya ho pal...\nBehti hui nadiyon ka wo kal-kal karta sangeet,\nJaise sadiyon purana gaa rahi ho koi geet...\nIn waadiyon mein khokar khud ko paana aasaan hai,\nYahi toh kudrat ka sabse haseen imtihaan hai...",
+                "Samundar ki lehron mein ek ajeeb sa gehraipan hai,\nJahan har sawal ka mil jata ek sukoon bhara mann hai.\nRett par bante-mit-te wo chote se nishaan,\nSikhate hain ki har pal mein chhupa hai ek naya jahaan...\nAasman ka neela rang jab pani se milta hai,\nTab dil mein umeedon ka ek naya phool khilta hai..."
+            ]
+        };
+
+        function setDailyVerse() {
+            const all = Object.values(diary).flat();
+            const rand = all[Math.floor(Math.random() * all.length)];
+            document.getElementById('daily-text').innerHTML = rand.replace(/\n/g, '<br>');
+        }
+
+        function createCard(text) {
+            const rot = (Math.random() * 10 - 5).toFixed(2); 
+            return `<div class="card" style="--rot: ${rot}deg" onclick="openModal(\`${text.replace(/\n/g, '\\n')}\`)">
+                <div class="card-content">${text.replace(/\n/g, '<br>')}</div>
+            </div>`;
+        }
+
+        function openModal(text) {
+            document.getElementById('modal-text').innerHTML = text.replace(/\n/g, '<br>');
+            document.getElementById('modal').style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+            document.getElementById('scroll-node').scrollTop = 0;
+        }
+
+        function closeModal() {
+            document.getElementById('modal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        async function downloadImage() {
+            const captureArea = document.getElementById('capture-area');
+            const canvas = await html2canvas(captureArea, {
+                scale: 3,
+                useCORS: true,
+                backgroundColor: "#fdfaf0",
+                height: captureArea.scrollHeight,
+                windowHeight: captureArea.scrollHeight
+            });
+            const link = document.createElement('a');
+            link.download = 'SoulInks_Poem.png';
+            link.href = canvas.toDataURL();
+            link.click();
+        }
+
+        function filter(c) { document.getElementById('content-area').innerHTML = diary[c].map(t => createCard(t)).join(''); }
+        function showAll() {
+            let h = "";
+            for (let c in diary) h += diary[c].map(t => createCard(t)).join('');
+            document.getElementById('content-area').innerHTML = h;
+        }
+        function search() {
+            const q = document.getElementById('search').value.toLowerCase();
+            let h = "";
+            for (let c in diary) {
+                diary[c].forEach(t => { if (t.toLowerCase().includes(q)) h += createCard(t); });
+            }
+            document.getElementById('content-area').innerHTML = h;
+        }
+
+        setDailyVerse();
+        showAll();
+    </script>
+</body>
+</html>
